@@ -1,0 +1,10 @@
+.DS_Store
+.env
+.env.*
+*.log
+*.png
+*.jpg
+*.jpeg
+*.webp
+state.json
+latest.*
