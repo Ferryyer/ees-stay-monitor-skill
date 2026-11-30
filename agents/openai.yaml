@@ -1,4 +1,4 @@
 interface:
   display_name: "EES Stay Monitor"
-  short_description: "Monitor official EES stay eligibility changes"
-  default_prompt: "Use $ees-stay-monitor to check or monitor my official EES stay eligibility."
+  short_description: "Check or monitor official EES authorised stay"
+  default_prompt: "Use $ees-stay-monitor to check my authorised stay on the official EU EES site or alert me when the result changes."
