@@ -1,7 +1,11 @@
 ---
 name: ees-stay-monitor
 description: >-
-  Use the official EU Entry/Exit System (EES) at travel-europe.europa.eu/ees/check-how-long-you-can-stay for a non-EU traveller's Schengen 90/180-day authorised-stay check, passport or travel-document stay calculator, or recurring EES status watch and change alert (欧盟 EES 停留天数查询与变动监控). Use when planning future entry and exit dates, interpreting an EES result mid-task, or watching for a change such as NOT OK to OK. Do not use as proof of visa approval, border entry permission, ETIAS application, or unofficial third-party calculators.
+  Check or monitor a non-EU traveller's Schengen 90/180-day authorised stay and remaining days on the official EU Entry/Exit System (EES) calculator at travel-europe.europa.eu/ees/check-how-long-you-can-stay, with strict passport-privacy guardrails.
+  Use when the user wants to check EU EES stay limits, calculate Schengen short-stay remaining days for future entry and exit dates, interpret an EES result mid-task, or set up quiet recurring alerts for EES status changes (OK, NOT OK, NOT AVAILABLE, e.g. NOT OK → OK).
+  触发词：欧盟 EES 停留天数查询、申根 90/180 天停留期计算、欧洲出入境停留监控、EES 状态变更提醒。
+  Do NOT use as legal proof of visa approval or border-entry guarantee, for ETIAS applications, with unofficial third-party calculators, or to bypass CAPTCHAs.
+license: MIT
 ---
 
 # EES Stay Monitor

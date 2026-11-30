@@ -1,0 +1,9 @@
+{
+  "name": "ees-stay-monitor",
+  "description": "Privacy-safe EU Entry/Exit System (EES) Schengen authorised-stay checker and quiet change monitor.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Ferryyer"
+  },
+  "skills": ["."]
+}
