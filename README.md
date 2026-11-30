@@ -1,6 +1,10 @@
 # EES Stay Monitor Skill
 
-A Codex skill for one-time checks and quiet recurring monitoring of the official EU Entry/Exit System (EES) authorised-stay result.
+[![skills.sh](https://skills.sh/b/Ferryyer/ees-stay-monitor-skill?style=flat-square)](https://skills.sh/Ferryyer/ees-stay-monitor-skill)
+
+An open Agent Skill (compatible with Claude Code, Codex, Cursor, Antigravity, Gemini CLI, and OpenCode) for one-time checks and quiet recurring monitoring of the official EU Entry/Exit System (EES) Schengen 90/180-day authorised-stay calculator.
+
+> **中文简介**：面向欧盟出入境系统（EU EES）官方申根停留期计算器的隐私安全 Agent Skill，支持单次剩余停留天数核查与静默周期监控（仅在状态变化或需人工介入时提醒，护照号绝不落库或回显）。
 
 It can:
 
@@ -14,13 +18,19 @@ The EES result is informational. It is not proof of visa approval and not a fina
 
 ## Install
 
-Clone the repository into your Codex skills directory:
+Install with the Agent Skills CLI (recommended, supports 75+ coding agents):
+
+```bash
+npx skills add Ferryyer/ees-stay-monitor-skill
+```
+
+Or clone manually into your Codex skills directory:
 
 ```bash
 git clone https://github.com/Ferryyer/ees-stay-monitor-skill.git ~/.codex/skills/ees-stay-monitor
 ```
 
-Restart Codex if the skill is not discovered immediately.
+Restart your agent if the skill is not discovered immediately.
 
 ## Use
 

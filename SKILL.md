@@ -1,6 +1,11 @@
 ---
 name: ees-stay-monitor
-description: Check or monitor a non-EU traveller's authorised-stay result on the official EU Entry/Exit System (EES) website. Use for one-off EES checks, recurring change alerts, or requests to watch an EES result for a future trip; do not use as proof of visa approval or permission to enter.
+description: >-
+  Check or monitor non-EU Schengen authorised-stay eligibility and remaining 90/180 days on the official EU Entry/Exit System (EES) calculator with strict passport-privacy guardrails.
+  Use when the user wants to check EU EES stay limits, calculate Schengen short-stay remaining days, set up quiet recurring alerts for EES status changes (OK, NOT OK, NOT AVAILABLE), or verify future European trip dates.
+  触发词：欧盟 EES 停留天数查询、申根 90/180 天停留期计算、欧洲出入境停留监控、EES 状态变更提醒。
+  Do NOT use as legal proof of visa approval, border-entry guarantee, or to bypass CAPTCHAs.
+license: MIT
 ---
 
 # EES Stay Monitor
