@@ -1,6 +1,7 @@
 ---
 name: ees-stay-monitor
-description: Check or monitor a non-EU traveller's authorised-stay result on the official EU Entry/Exit System (EES) website. Use for one-off EES checks, recurring change alerts, or requests to watch an EES result for a future trip; do not use as proof of visa approval or permission to enter.
+description: >-
+  Use the official EU Entry/Exit System (EES) at travel-europe.europa.eu/ees/check-how-long-you-can-stay for a non-EU traveller's Schengen 90/180-day authorised-stay check, passport or travel-document stay calculator, or recurring EES status watch and change alert (欧盟 EES 停留天数查询与变动监控). Use when planning future entry and exit dates, interpreting an EES result mid-task, or watching for a change such as NOT OK to OK. Do not use as proof of visa approval, border entry permission, ETIAS application, or unofficial third-party calculators.
 ---
 
 # EES Stay Monitor
@@ -8,6 +9,16 @@ description: Check or monitor a non-EU traveller's authorised-stay result on the
 Use the official EU EES authorised-stay tool to perform a one-time check or create a quiet recurring monitor:
 
 `https://travel-europe.europa.eu/ees/check-how-long-you-can-stay`
+
+## Mode & Reference Routing
+
+Read only the reference matching the active workflow or condition; do not preload all references at startup.
+
+| Active workflow or condition | Next step |
+| --- | --- |
+| One-time check | Follow `One-time check` directly. |
+| Set up or update a recurring monitor or thread heartbeat | Read [the monitor template](references/monitor-template.md) before composing the saved prompt. |
+| `NOT AVAILABLE`, `ERROR`, `NOT OK` → `OK`, or a historical-stay edge case | Read [official behaviour and limits](references/official-behaviour.md) before interpreting the result. |
 
 ## Required trip data
 
@@ -28,12 +39,12 @@ Treat the travel-document number as sensitive personal data. Never put it in a r
 
 1. Open the official page in a browser with JavaScript enabled.
 2. Enter the user's values exactly. Use both entry and exit dates for a future-trip calculation.
-3. If the site presents a CAPTCHA or anti-bot challenge, stop at that challenge and ask the user to complete or explicitly take over that step. Do not bypass, solve, outsource, or repeatedly retry it.
+3. If the site presents a CAPTCHA or anti-bot challenge, follow the hard stop in the result table below.
 4. Submit once and read the actual result area, not explanatory text elsewhere on the page.
 5. Report the result as one of `OK`, `NOT OK`, `NOT AVAILABLE`, or `ERROR`, plus remaining authorised days when shown and the check time with timezone.
 6. Clear the document number from the visible form when practical.
 
-Never infer a successful result from the words “OK” or “not OK” in instructions, examples, or accessibility text. Preserve the site's wording if the result is ambiguous.
+Never infer a successful result from the words “OK” or “not OK” in instructions, examples, or accessibility text. Preserve the site's wording if the result is ambiguous. Apply the result table before reporting.
 
 ## Recurring monitor
 
@@ -47,19 +58,28 @@ The saved prompt must:
 - stay silent when the result and required action are unchanged;
 - notify on the first usable result, any result change, a new failure, or new user action;
 - treat one unresolved CAPTCHA as unchanged state and avoid repeat alerts until the user responds or the challenge changes;
+- carry forward the result table's hard stop and unusual-result routing, including where to find the official-behaviour reference;
 - include the check time, old result, new result, and remaining days when available;
 - stop at the agreed end time;
 - never send the document number to another website.
 
-Use [references/monitor-template.md](references/monitor-template.md) when composing the heartbeat prompt. Do not expose a raw recurrence rule to the user.
+Do not expose a raw recurrence rule to the user.
 
 If no scheduling capability is available, perform the one-time check and explain that a persistent monitor was not created. Do not silently substitute an operating-system cron job.
 
-## Interpretation
+## Result & Exception Dispatch
 
-Always say that the EES result is an informational authorised-stay response, not a formal visa decision and not a final border-entry decision. A change from `NOT OK` to `OK` can be described only as a useful signal to verify through official visa channels.
+Apply the CAPTCHA hard stop first. For a returned result, resolve any unusual-result guidance before deciding whether the monitor should send a notice.
 
-Before interpreting unusual results or historical-stay calculations, read [references/official-behaviour.md](references/official-behaviour.md). Re-check the official page because notices and rollout caveats can change.
+| Observed state | Action |
+| --- | --- |
+| CAPTCHA or anti-bot challenge | Stop immediately and ask the user to complete or explicitly take over that step. Never bypass, solve, outsource, or retry the challenge. A monitor must stay paused on the same unresolved challenge and suppress repeat alerts until the user responds or the challenge changes. |
+| Monitor result and required action unchanged | Stay silent. Preserve the last normalized result for comparison. |
+| First usable monitor result, result change, new failure, or new user action | Send one notice with check time and timezone, previous and current result, remaining days when shown, and any required action. |
+| `NOT AVAILABLE`, `ERROR`, or historical-stay edge case | Follow the unusual-result route above and check current official notices. Preserve the returned state and explain the applicable limitation. |
+| `NOT OK` → `OK` | Follow the unusual-result route above and check current official notices. Describe the change only as a signal to verify through official visa channels. |
+
+Every result notice must say that EES provides informational authorised-stay guidance. Formal visa and final border-entry decisions rest with the relevant authorities.
 
 ## Completion
 
