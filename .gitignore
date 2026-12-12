@@ -8,3 +8,8 @@
 *.webp
 state.json
 latest.*
+
+# Local verification
+__pycache__/
+.pytest_cache/
+.ruff_cache/
