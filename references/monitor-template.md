@@ -1,6 +1,10 @@
 # Heartbeat prompt template
 
-Replace every angle-bracket placeholder before creating the heartbeat. The completed prompt is private automation state and must not be committed to a repository.
+Use only after the user approves the saved trip details, storage location, protected
+input reference and stop time. Replace `<PRIVATE_INPUT_REFERENCE>` with the name of
+a protected runtime input. Never paste the document number into this template. Keep
+the filled prompt private. If the host cannot supply a protected input, leave the
+monitor off and offer a one-time interactive check.
 
 ```text
 On each run, open the official EU EES “Check how long you can stay” page at
@@ -8,11 +12,15 @@ https://travel-europe.europa.eu/ees/check-how-long-you-can-stay and submit at
 most one query using this exact trip:
 
 - Travel-document type: <DOCUMENT_TYPE>
-- Travel-document number: <DOCUMENT_NUMBER>
+- Protected document input reference: <PRIVATE_INPUT_REFERENCE>
 - Issuing country: <ISSUING_COUNTRY>
 - Intended entry date: <DD-MM-YYYY>
 - Intended exit date: <DD-MM-YYYY>
 - EES destination country: <DESTINATION>
+
+Resolve the input privately only for the official form. If it is unavailable, or the
+official host cannot be verified, stop before submitting and request user action.
+Never show the resolved value or use the reference itself as a document number.
 
 Read and normalize the result as OK, NOT OK, NOT AVAILABLE, or ERROR, including
 remaining authorised days when displayed. Compare it with the last saved result.
