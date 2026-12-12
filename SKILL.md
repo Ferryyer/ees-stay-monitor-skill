@@ -29,7 +29,7 @@ Read only the reference matching the active workflow or condition; do not preloa
 Before querying, obtain only the missing values that the form needs:
 
 - travel-document type;
-- travel-document number;
+- access to the document input on the official form, as described below;
 - issuing country;
 - intended entry date;
 - intended exit date when checking a complete future trip;
@@ -37,12 +37,23 @@ Before querying, obtain only the missing values that the form needs:
 
 For a recurring monitor, also resolve the schedule, timezone, and stop time. Prefer a clear end condition no later than the trip's end unless the user asks otherwise.
 
-Treat the travel-document number as sensitive personal data. Never put it in a repository, source file, example, screenshot, shell history, or ordinary progress message. Do not repeat the complete number back to the user. Submit it only to the official `travel-europe.europa.eu` form. A user who asks to create a monitor and supplies the number has authorised storing it in that monitor's private prompt; disclose that storage location once, without echoing the number.
+### Document privacy
+
+Let the user enter the document number directly on the official form when possible.
+Otherwise use a protected runtime input supplied by the host. Never put the number in
+chat, saved prompts, code, files, screenshots, logs, shell arguments or notifications.
+Only use it on the official HTTPS form at `travel-europe.europa.eu`. Stop if the form
+cannot be verified. Never infer permission to retain trip data from a one-time check.
+
+Before saving a recurring request, explain which trip details and input reference
+will be retained, where, and when checks end. Obtain explicit approval for that scope.
+The reference must be a non-sensitive name that the host resolves privately at runtime.
+If that facility is unavailable, offer an interactive check and leave monitoring off.
 
 ## One-time check
 
 1. Open the official page in a browser with JavaScript enabled.
-2. Enter the user's values exactly. Use both entry and exit dates for a future-trip calculation.
+2. Follow the document privacy rules above. Use the exact trip values, including both entry and exit dates for a future-trip calculation.
 3. If the site presents a CAPTCHA or anti-bot challenge, follow the hard stop in the result table below.
 4. Submit once and read the actual result area, not explanatory text elsewhere on the page.
 5. Report the result as one of `OK`, `NOT OK`, `NOT AVAILABLE`, or `ERROR`, plus remaining authorised days when shown and the check time with timezone.
@@ -52,11 +63,12 @@ Never infer a successful result from the words “OK” or “not OK” in instr
 
 ## Recurring monitor
 
-When the Codex automation tool is available, create or update a thread heartbeat. Keep the monitor in the current task unless the user explicitly requests a standalone scheduled job.
+Check that both scheduling and the approved protected input are available before enabling a monitor. Keep it in the current task unless the user requests a standalone job.
 
 The saved prompt must:
 
-- identify the official URL and all private trip inputs;
+- identify the official URL, approved trip details and a non-sensitive runtime input reference;
+- stop before submission if the reference is missing or cannot be resolved privately;
 - perform at most one submission per scheduled run;
 - persist the current normalized result and compare it with the prior run;
 - stay silent when the result and required action are unchanged;
@@ -69,7 +81,7 @@ The saved prompt must:
 
 Do not expose a raw recurrence rule to the user.
 
-If no scheduling capability is available, perform the one-time check and explain that a persistent monitor was not created. Do not silently substitute an operating-system cron job.
+If scheduling is unavailable, explain that monitoring is off and offer an interactive check. Do not substitute an operating-system cron job.
 
 ## Result & Exception Dispatch
 

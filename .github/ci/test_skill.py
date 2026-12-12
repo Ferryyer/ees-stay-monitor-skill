@@ -63,6 +63,8 @@ def test_monitor_template_keeps_private_inputs_as_placeholders():
         re.fullmatch(r"<[A-Z_-]+>", field) for field in fields
     ):
         pytest.fail("Use placeholders for all trip inputs", pytrace=False)
-    if "<DOCUMENT_NUMBER>" not in fields:
-        pytest.fail("Missing document placeholder", pytrace=False)
+    if fields.count("<PRIVATE_INPUT_REFERENCE>") != 1 or "<DOCUMENT_NUMBER>" in prompt:
+        pytest.fail(
+            "The saved prompt must refer to a protected runtime input", pytrace=False
+        )
     assert "<TIMEZONE>" in prompt and "<STOP_TIME_WITH_TIMEZONE>" in prompt
