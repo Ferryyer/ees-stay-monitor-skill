@@ -22,7 +22,7 @@ The EES result is informational. It is not proof of visa approval and not a fina
 
 ## Install
 
-Install with the Agent Skills CLI (recommended, supports 75+ coding agents):
+Install with the Agent Skills CLI.
 
 ```bash
 npx skills add Ferryyer/ees-stay-monitor-skill
@@ -54,6 +54,30 @@ supply it privately at runtime, use an interactive check.
 定期查询前，先确认保存哪些行程信息、保存位置、受保护的输入引用和截止时间。
 请勿将证件号填入聊天、任务提示词、仓库、截图或通知。宿主无法安全提供该输入时，
 可由本人在官方页面完成单次查询。
+
+## Which dates to use / 按查询目的选择日期
+
+Check the [official traveller instructions](https://travel-europe.europa.eu/ees/ltr/check-how-long-you-can-stay.html)
+before entering any information. [Article 15 of Commission Implementing Regulation (EU) 2022/1409](https://eur-lex.europa.eu/eli/reg_impl/2022/1409/oj/eng)
+describes the traveller service and its replies. Use the currently displayed form
+and notices. The legal reference is for reading only.
+
+| Question / 查询目的 | Dates / 日期 |
+| --- | --- |
+| Remaining stay today / 截至今天 | Leave optional dates blank / 可选日期留空 |
+| Future arrival / 未来入境 | Intended arrival / 计划入境日 |
+| Departure during a current stay / 已在境内，计划离境 | Intended departure / 计划离境日 |
+| Remaining stay after a future trip / 未来行程结束后 | Both dates / 计划入境日及离境日 |
+
+A network error or stale page cannot tell you the official result. If the site
+returns `OK` without a day count, the status stays `OK` and the days are unknown.
+An explicit zero stays zero. If a challenge appears, stop for the user without
+retrying. See the [synthetic examples](references/official-behaviour.md).
+
+网页报错、只显示加载提示或仍停留在上一次结果时，本次查询没有获得新的官方答复。
+只有结果区明确给出“不可用”才记录为 `NOT AVAILABLE`。剩余天数未显示时标为未知，
+不可当作零天。遇到验证码需由本人处理，不能自动重试。EES 查询只供参考，
+签证和边境准入由主管部门决定。
 
 ## Contents
 

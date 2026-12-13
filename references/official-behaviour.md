@@ -1,19 +1,42 @@
-# Official EES behaviour and limits
+# Official EES responses and limits
 
-Authoritative source: [European Commission — Check how long you can stay](https://travel-europe.europa.eu/ees/rtl/check-how-long-you-can-stay.html).
+Read the current [European Commission EES guidance](https://travel-europe.europa.eu/ees/ltr/check-how-long-you-can-stay.html)
+and consult the [official FAQ](https://travel-europe.europa.eu/en/ees/faq) for questions
+about an answer. Only enter document information on the verified EES form.
 
-The official page currently says that the tool:
+## Match the dates to the question
 
-- applies to non-EU nationals travelling for a short stay in countries using EES;
-- asks for destination, travel-document type and number, issuing-country code, and relevant trip dates;
-- returns whether entry is allowed (`OK` or `not OK`) and the remaining authorised-stay days;
-- uses the current date when no future entry date is supplied;
-- needs both arrival and departure dates to calculate the remaining stay after a complete future trip;
-- does not itself constitute a formal visa decision or final border decision.
+The traveller service described in Article 15 of Commission Implementing Regulation
+(EU) 2022/1409 distinguishes the date of the query from intended travel dates.
+Where no intended entry date is provided, the query date is the reference date.
+Use the official form's current instructions for the user's situation. Do not
+silently change the question if the required fields or instructions have changed.
 
-Time-sensitive rollout notices must be checked on the live page before interpreting a result. As of 22 September 2026, the page warns that:
+## Reading a result
 
-- authorised-stay calculations do not reflect time spent in the Schengen area that began before 10 April 2026; and
-- through 6 October 2026, an `OK` response may be unreliable for some single- or double-entry visa holders whose entries between 12 October 2025 and 9 April 2026 were not recorded in EES.
+Distinguish the main answer from the remaining-days field and from local failures.
+The following examples are synthetic.
 
-These dates and caveats are not timeless rules. Re-read the official page when the skill runs after the recorded verification date.
+| Evidence from this attempt | Report |
+| --- | --- |
+| Answer `NOT OK`, remaining days `0` | `NOT OK`, 0 days |
+| Answer `OK`, day count unavailable | `OK`, days unknown |
+| Main answer `NOT AVAILABLE` | `NOT AVAILABLE`, days unknown |
+| Only a stale answer, a timeout, a browser error or a JavaScript placeholder | Local `ERROR`, no fresh official reply |
+| CAPTCHA or anti-bot challenge | Pause for direct user action, no retry |
+
+A failed attempt does not change the last official reply. For example, after
+`OK` with 5 days, a timeout merits one failure notice. Repeating the same failure
+is quiet. A fresh `OK` with 5 days merits one recovery notice. A later `OK` with
+4 days is also a change. Do not retain a screenshot or a copy of the result page.
+
+## Date-specific notices
+
+A notice recorded on 22 September 2026 described limits for stays that began before
+10 April 2026. A separate warning for certain single- and double-entry visa holders
+was explicitly time-limited through 6 October 2026. Do not apply that expired window
+to later checks. Verify any current caveats directly on the official site. If the
+site or its notices cannot be read, say so.
+
+EES provides information about authorised stay. Only the competent authorities
+can decide visa applications and entry at the border.

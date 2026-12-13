@@ -26,16 +26,22 @@ Read only the reference matching the active workflow or condition; do not preloa
 
 ## Required trip data
 
-Before querying, obtain only the missing values that the form needs:
+Choose the question before asking for dates. Use the official form's current labels.
+Collect the destination country, document type and issuing country only if missing.
+Handle the document input separately under the privacy rules below.
 
-- travel-document type;
-- access to the document input on the official form, as described below;
-- issuing country;
-- intended entry date;
-- intended exit date when checking a complete future trip;
-- EES destination country.
+| Question | Dates to supply |
+| --- | --- |
+| Remaining stay as of today | Leave optional dates blank. Confirm the query date on the form. |
+| Future arrival | Supply the intended arrival date. |
+| Current stay with planned departure | Supply the intended departure date. Do not invent a new arrival. |
+| Remaining stay after a future trip | Supply both arrival and departure dates. |
 
-For a recurring monitor, also resolve the schedule, timezone, and stop time. Prefer a clear end condition no later than the trip's end unless the user asks otherwise.
+Ask which question the user means if the scope is unclear. Do not silently substitute
+today for a missing future date. Resolve ambiguous dates before submitting. For a
+monitor, agree on the schedule, timezone and stop time. Prefer an end time no
+later than the end of the trip unless the user asks otherwise. A change of trip
+or date scope needs a fresh baseline and approval.
 
 ### Document privacy
 
@@ -52,14 +58,15 @@ If that facility is unavailable, offer an interactive check and leave monitoring
 
 ## One-time check
 
-1. Open the official page in a browser with JavaScript enabled.
-2. Follow the document privacy rules above. Use the exact trip values, including both entry and exit dates for a future-trip calculation.
-3. If the site presents a CAPTCHA or anti-bot challenge, follow the hard stop in the result table below.
-4. Submit once and read the actual result area, not explanatory text elsewhere on the page.
-5. Report the result as one of `OK`, `NOT OK`, `NOT AVAILABLE`, or `ERROR`, plus remaining authorised days when shown and the check time with timezone.
-6. Clear the document number from the visible form when practical.
+1. Open the official page with JavaScript enabled and verify the HTTPS host. If only a loading shell, an error page or an unverified redirect appears, stop before requesting document input.
+2. Check for a CAPTCHA or anti-bot challenge at every step. Stop immediately if one appears.
+3. Follow the document privacy rules. Enter only the dates selected above. Use the format shown on the form.
+4. Submit once. Wait for a fresh reply to this submission in the result area. If the user already submitted during a handoff, read that reply without submitting again.
+5. Report the status and remaining days separately, with the check time and timezone. Apply the table below. Clear the visible document field when practical.
 
-Never infer a successful result from the words “OK” or “not OK” in instructions, examples, or accessibility text. Preserve the site's wording if the result is ambiguous. Apply the result table before reporting.
+A previous trip's result, help text, examples, page titles or generic error messages cannot
+establish the current reply. If a response cannot be attributed to this submission, report
+a check failure without guessing a result or retrying.
 
 ## Recurring monitor
 
@@ -68,12 +75,12 @@ Check that both scheduling and the approved protected input are available before
 The saved prompt must:
 
 - identify the official URL, approved trip details and a non-sensitive runtime input reference;
+- check the agreed stop time before opening a browser and again before submitting. At or after that instant, stop without another query;
+- stay paused on an unresolved challenge. Do not reopen the form or retry while waiting for the user;
 - stop before submission if the reference is missing or cannot be resolved privately;
 - perform at most one submission per scheduled run;
-- persist the current normalized result and compare it with the prior run;
-- stay silent when the result and required action are unchanged;
-- notify on the first usable result, any result change, a new failure, or new user action;
-- treat one unresolved CAPTCHA as unchanged state and avoid repeat alerts until the user responds or the challenge changes;
+- compare only within the same approved trip. Store the last official reply separately from the latest attempt, using only normalized status, remaining days or unknown, required action and check time;
+- notify on the first reply, a change of status or remaining days, a new failure, recovery or a change of required action. Stay silent on unchanged repeats. A new timestamp alone is never a change;
 - carry forward the result table's hard stop and unusual-result routing, including where to find the official-behaviour reference;
 - include the check time, old result, new result, and remaining days when available;
 - stop at the agreed end time;
@@ -89,14 +96,15 @@ Apply the CAPTCHA hard stop first. For a returned result, resolve any unusual-re
 
 | Observed state | Action |
 | --- | --- |
-| CAPTCHA or anti-bot challenge | Stop immediately and ask the user to complete or explicitly take over that step. Never bypass, solve, outsource, or retry the challenge. A monitor must stay paused on the same unresolved challenge and suppress repeat alerts until the user responds or the challenge changes. |
-| Monitor result and required action unchanged | Stay silent. Preserve the last normalized result for comparison. |
-| First usable monitor result, result change, new failure, or new user action | Send one notice with check time and timezone, previous and current result, remaining days when shown, and any required action. |
-| `NOT AVAILABLE`, `ERROR`, or historical-stay edge case | Follow the unusual-result route above and check current official notices. Preserve the returned state and explain the applicable limitation. |
-| `NOT OK` → `OK` | Follow the unusual-result route above and check current official notices. Describe the change only as a signal to verify through official visa channels. |
+| CAPTCHA or anti-bot challenge | Pause immediately for the user. Never bypass, solve, outsource or retry it. Do not send repeated notices about the same pending challenge. |
+| No fresh answer or an unverified page | Record a local `ERROR` with a short reason. Say no official reply was obtained. Do not substitute the last reply or label a network failure `NOT AVAILABLE`. |
+| Explicit `OK` or `NOT OK` in the current answer | Use the whole status field. `NOT OK` contains `OK`. Report zero days as zero. If only the day count is unavailable, keep the status and mark days unknown. |
+| Explicit `NOT AVAILABLE` in the current answer | Preserve that reply. Use the official-behaviour reference and review the notices on the site. Do not infer a denial or a day count. |
+| `NOT OK` → `OK` or historical-stay edge case | Review current official notices. For a status change, suggest checking the relevant official channels without drawing a visa conclusion. |
+| Repeated check | Apply the comparison rules above after classifying the attempt. A recovered check can match the last official reply and still resolve a previous error. |
 
 Every result notice must say that EES provides informational authorised-stay guidance. Formal visa and final border-entry decisions rest with the relevant authorities.
 
 ## Completion
 
-For a one-time check, state the normalized result, remaining days if present, timestamp, and any limitation. For a monitor, state its user-facing name, cadence, quiet-notification behavior, end time, and whether the first successful result has been obtained. Never include the full travel-document number in the completion message.
+For a one-time check, state the reply or check failure, remaining days if present, timestamp and any limitation. For a monitor, state its user-facing name, cadence, quiet-notification behavior, end time, and whether the first successful result has been obtained. Never include the full travel-document number in the completion message.

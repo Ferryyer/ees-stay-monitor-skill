@@ -1,47 +1,58 @@
-# Heartbeat prompt template
+# Private monitor prompt template
 
 Use only after the user approves the saved trip details, storage location, protected
-input reference and stop time. Replace `<PRIVATE_INPUT_REFERENCE>` with the name of
-a protected runtime input. Never paste the document number into this template. Keep
-the filled prompt private. If the host cannot supply a protected input, leave the
-monitor off and offer a one-time interactive check.
+input reference and stop time. Replace the input reference with a non-sensitive name.
+Keep the filled prompt private. If the host cannot supply protected input at runtime,
+leave monitoring off and offer a one-time interactive check.
+
+Choose dates for the agreed question. For today, omit both dates. For a future
+arrival, include the entry date. For a current stay with planned departure, include
+the exit date. For remaining days after a future trip, include both. Replace an unused
+date placeholder with the word `omit`. Never type that word into the form.
+Keep the approved schedule in the host's scheduling settings.
 
 ```text
-On each run, open the official EU EES “Check how long you can stay” page at
-https://travel-europe.europa.eu/ees/check-how-long-you-can-stay and submit at
-most one query using this exact trip:
+Before opening a browser, check the current time against <STOP_TIME_WITH_TIMEZONE>.
+At or after that instant stop without a query. If a CAPTCHA or anti-bot challenge
+is unresolved, stay paused. Do not reopen the form or alert again while waiting.
+
+Use only the official HTTPS page at
+https://travel-europe.europa.eu/ees/check-how-long-you-can-stay
+Verify the actual form and host before resolving any input. Stop if unavailable.
+Use these approved trip details only for the agreed question.
 
 - Travel-document type: <DOCUMENT_TYPE>
 - Protected document input reference: <PRIVATE_INPUT_REFERENCE>
 - Issuing country: <ISSUING_COUNTRY>
-- Intended entry date: <DD-MM-YYYY>
-- Intended exit date: <DD-MM-YYYY>
+- Intended entry date: <ENTRY_DATE_OR_OMIT>
+- Intended exit date: <EXIT_DATE_OR_OMIT>
 - EES destination country: <DESTINATION>
 
-Resolve the input privately only for the official form. If it is unavailable, or the
-official host cannot be verified, stop before submitting and request user action.
-Never show the resolved value or use the reference itself as a document number.
+Leave dates marked omit blank. Resolve the protected input privately at runtime.
+If unavailable, stop before submission and request user action. Never use the
+reference as the document number. Do not include the resolved value in chat,
+files, screenshots, saved prompts, logs, notifications or any other website.
 
-Read and normalize the result as OK, NOT OK, NOT AVAILABLE, or ERROR, including
-remaining authorised days when displayed. Compare it with the last saved result.
-Stay quiet when both the result and required action are unchanged. Notify only on
-the first usable result, a result change, a new failure, or new required user
-action. Include the check time in <TIMEZONE>, old result, new result, and remaining
-days when available.
+Check the stop time again before submitting. Make at most one submission per
+run. A handoff completed by the user counts as that submission. At any sign
+of a CAPTCHA or anti-bot challenge, pause for the user immediately. Never
+bypass, solve, outsource or retry it.
 
-If a CAPTCHA or anti-bot challenge appears, do not bypass or solve it. Ask the user
-to complete or explicitly take over that step. Treat the same unresolved challenge
-as unchanged state and do not repeat the alert until the user responds or the
-challenge changes.
+Read only the fresh result area for the current submission. Match the complete
+reply (OK, NOT OK or NOT AVAILABLE). Record remaining days separately. Preserve
+zero days as zero and missing days as unknown. No fresh reply means a local
+ERROR, including a timeout or a page that fails to load. Do not reuse old
+answers. Consult references/official-behaviour.md and current official notices
+for unusual results, a NOT OK to OK change, or a historical-stay question.
 
-Submit the travel-document number only to the official travel-europe.europa.eu
-page. Do not expose it in progress messages, screenshots, logs, files, or any other
-website. Stop checking after <STOP_TIME_WITH_TIMEZONE>.
+Keep the last official reply separate from the latest attempt for this trip.
+Compare status, remaining days and required action. Ignore timestamp-only changes.
+Notify once for a first reply, a change, a new failure or recovery. Stay silent
+on unchanged repeats. Include the previous and current state, remaining days
+when shown, required action and check time in <TIMEZONE>. Store only these
+minimal comparison fields. Do not save page contents. A different trip requires
+fresh approval and a new baseline.
 
-Every result notice must say that EES is informational: it is not a formal visa
-approval and not a final permission to enter. An OK result or a NOT OK → OK change
-is only a signal to verify through official visa channels.
+Each result notice must explain that EES guidance is informational. Visa and
+final entry decisions belong to the relevant authorities.
 ```
-
-For a future trip, include both entry and exit dates. Keep the schedule outside the
-prompt in the automation's recurrence setting.
