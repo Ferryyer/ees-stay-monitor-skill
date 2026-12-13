@@ -6,9 +6,32 @@ An open Agent Skill (compatible with Claude Code, Codex, Cursor, Antigravity, Ge
 
 > **中文简介**　用欧盟 EES 官方工具查询申根停留期。单次查询时可在官网自行填写证件号。定期监控需要宿主支持调度和受保护的运行时输入，保存的提示词中只使用引用。
 
-This repository contains instructions for an agent. A one-time check needs an interactive
+The skill includes agent instructions and an optional offline time check. A one-time EES check needs an interactive
 browser. Unattended checks also need scheduling and a protected runtime input that the
 user approves. Installing the skill alone starts no background process.
+
+## Try the clock check offline / 离线体验截止时间检查
+
+From a checkout or an unpacked [release ZIP](https://github.com/Ferryyer/ees-stay-monitor-skill/releases),
+use Python 3.9+ with IANA time zone data. The demo uses only synthetic clock values.
+No browser, account, travel details or network needed.
+
+```sh
+python3 -I -B scripts/check_window.py --demo
+```
+
+```text
+{"demo": "+02:00", "window": "stop", "reason": "deadline_reached"}
+{"demo": "+01:00", "window": "within_window", "reason": "before_deadline"}
+{"demo": "unspecified", "window": "pause", "reason": "ambiguous_local_time"}
+```
+
+The example compares two occurrences of 02:30 in Paris when clocks move back.
+It checks only a local deadline. See [inputs, exit codes and midnight examples](references/clock-check.md).
+
+在项目目录或解压后的 `ees-stay-monitor` 目录运行。示例使用巴黎秋季回拨时出现的两个 02:30。第一种已截止，第二种尚未截止，
+未指定偏移量时暂停确认。只核对时钟，不查询 EES、不计算停留天数、不创建监控。
+实际查询结果仅供参考，签证与入境决定由主管部门作出。
 
 ## Supported actions
 
@@ -21,6 +44,11 @@ user approves. Installing the skill alone starts no background process.
 The EES result is informational. It is not proof of visa approval and not a final decision on entry.
 
 ## Install
+
+For offline inspection, download the skill ZIP and `SHA256SUMS` from the same
+[release](https://github.com/Ferryyer/ees-stay-monitor-skill/releases).
+Verify the ZIP's SHA-256 digest, then extract it and inspect `SKILL.md`.
+下载压缩包后，先对照同版 `SHA256SUMS` 核对摘要，再解压查看。解压不会启动任务。
 
 Install with the Agent Skills CLI.
 
@@ -83,6 +111,8 @@ retrying. See the [synthetic examples](references/official-behaviour.md).
 
 - `SKILL.md` — routing, privacy, browser, monitoring, and reporting instructions
 - `agents/openai.yaml` — Codex UI metadata
+- [`scripts/check_window.py`](scripts/check_window.py) — optional offline deadline and date rollover check
+- [`references/clock-check.md`](references/clock-check.md) — clock fields, examples and limits
 - `references/monitor-template.md` — private heartbeat prompt template
 - `references/official-behaviour.md` — official result semantics and time-sensitive caveats
 
