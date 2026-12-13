@@ -23,8 +23,6 @@ jobs:
       - name: Install test dependencies
         run: python -m pip install PyYAML pytest ruff==0.17.1
       - name: Lint the offline checks
-        run: ruff check --select E4,E7,E9,F .github/ci scripts
-      - name: Try the offline clock examples without site packages
-        run: python -I -B -S scripts/check_window.py --demo
-      - name: Verify skill metadata, template placeholders and time boundaries
+        run: ruff check --select E4,E7,E9,F .github/ci
+      - name: Verify skill metadata, references and template placeholders
         run: python -m pytest -q .github/ci

@@ -9,18 +9,12 @@ Choose dates for the agreed question. For today, omit both dates. For a future
 arrival, include the entry date. For a current stay with planned departure, include
 the exit date. For remaining days after a future trip, include both. Replace an unused
 date placeholder with the word `omit`. Never type that word into the form.
-Keep the approved schedule in the host's scheduling settings. Confirm a dated
-cutoff, IANA time zone and corresponding UTC offset. A skipped local time needs
-a different approved time. A repeated time needs an explicit choice of offset.
-See the optional [offline time check](clock-check.md) for clock-only examples.
+Keep the approved schedule in the host's scheduling settings.
 
 ```text
 Before opening a browser, check the current time against <STOP_TIME_WITH_TIMEZONE>.
 At or after that instant stop without a query. If a CAPTCHA or anti-bot challenge
 is unresolved, stay paused. Do not reopen the form or alert again while waiting.
-Compare instants in UTC. If the cutoff is ambiguous or the clock cannot be
-verified, pause before opening the page. Remember this attempt's start instant
-only during the attempt.
 
 Use only the official HTTPS page at
 https://travel-europe.europa.eu/ees/check-how-long-you-can-stay
@@ -39,13 +33,7 @@ If unavailable, stop before submission and request user action. Never use the
 reference as the document number. Do not include the resolved value in chat,
 files, screenshots, saved prompts, logs, notifications or any other website.
 
-Check the stop time again before submitting and after any handoff. At or after
-the cutoff, stop. If the local day or the form's displayed date has changed,
-pause and verify the reference date and the original question. Never infer
-an actual arrival or change trip dates. Keep the last confirmed EES reply
-unchanged during a clock pause. A clock check is never an EES result.
-
-Make at most one submission per
+Check the stop time again before submitting. Make at most one submission per
 run. A handoff completed by the user counts as that submission. At any sign
 of a CAPTCHA or anti-bot challenge, pause for the user immediately. Never
 bypass, solve, outsource or retry it.
