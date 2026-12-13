@@ -43,6 +43,21 @@ monitor, agree on the schedule, timezone and stop time. Prefer an end time no
 later than the end of the trip unless the user asks otherwise. A change of trip
 or date scope needs a fresh baseline and approval.
 
+### Time boundaries
+
+Keep the monitor clock separate from the date displayed by the official form.
+Record a specific local cutoff with the agreed time zone and its UTC offset.
+Resolve a skipped or repeated wall time with the user before saving it. Compare
+instants in UTC, including after any delay or user handoff. Do not assume that
+every daylight-saving change is one hour.
+
+When available, the optional [offline time check](references/clock-check.md)
+can check the cutoff without a browser. Give it clock fields only. An open
+window says nothing about EES, document access or the user's approval. If the
+clock is uncertain or the local day changes during an attempt, pause and verify
+the date and original question. Never silently switch a planned trip to a
+current-stay query.
+
 ### Document privacy
 
 Let the user enter the document number directly on the official form when possible.
@@ -60,7 +75,7 @@ If that facility is unavailable, offer an interactive check and leave monitoring
 
 1. Open the official page with JavaScript enabled and verify the HTTPS host. If only a loading shell, an error page or an unverified redirect appears, stop before requesting document input.
 2. Check for a CAPTCHA or anti-bot challenge at every step. Stop immediately if one appears.
-3. Follow the document privacy rules. Enter only the dates selected above. Use the format shown on the form.
+3. Follow the document privacy rules. Enter only the dates selected above. Use the format shown on the form. Recheck the displayed reference date after a delay or handoff.
 4. Submit once. Wait for a fresh reply to this submission in the result area. If the user already submitted during a handoff, read that reply without submitting again.
 5. Report the status and remaining days separately, with the check time and timezone. Apply the table below. Clear the visible document field when practical.
 
@@ -76,6 +91,7 @@ The saved prompt must:
 
 - identify the official URL, approved trip details and a non-sensitive runtime input reference;
 - check the agreed stop time before opening a browser and again before submitting. At or after that instant, stop without another query;
+- recheck the clock after a handoff. If the local or displayed date changed, verify the original question before continuing. A time check never counts as a new EES reply.
 - stay paused on an unresolved challenge. Do not reopen the form or retry while waiting for the user;
 - stop before submission if the reference is missing or cannot be resolved privately;
 - perform at most one submission per scheduled run;

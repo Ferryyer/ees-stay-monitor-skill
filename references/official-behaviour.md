@@ -12,6 +12,12 @@ Where no intended entry date is provided, the query date is the reference date.
 Use the official form's current instructions for the user's situation. Do not
 silently change the question if the required fields or instructions have changed.
 
+The agreed monitor time zone governs the local cutoff. The form's displayed
+calendar date and instructions govern the query. Do not convert an intended
+calendar date into a different day by applying an offset from the monitor.
+If the date changes during a handoff, verify the question again. A completed
+submission still counts, even across midnight.
+
 ## Reading a result
 
 Distinguish the main answer from the remaining-days field and from local failures.
