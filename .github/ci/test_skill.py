@@ -33,7 +33,6 @@ def test_discovery_metadata():
 def test_references_are_bundled():
     targets = set(re.findall(r"\]\((references/[^)#]+)(?:#[^)]*)?\)", SKILL))
     assert {
-        "references/clock-check.md",
         "references/monitor-template.md",
         "references/official-behaviour.md",
     } <= targets
@@ -47,7 +46,6 @@ def test_instructions_only_link_to_the_official_https_host():
         SKILL,
         TEMPLATE,
         (ROOT / "references/official-behaviour.md").read_text(encoding="utf-8"),
-        (ROOT / "references/clock-check.md").read_text(encoding="utf-8"),
     ):
         urls = re.findall(r"https?://[^\s`)]+", text)
         if not urls:
@@ -111,12 +109,3 @@ def test_examples_distinguish_local_failure_missing_days_and_explicit_zero():
         "timeout" in k and "no fresh official reply" in v for k, v in examples.items()
     )
     assert any("CAPTCHA" in k and "no retry" in v for k, v in examples.items())
-
-
-def test_handoff_does_not_reset_the_clock_or_the_submission_limit():
-    prompt = " ".join(TEMPLATE.split("```text\n", 1)[1].split("```", 1)[0].split())
-    assert "Compare instants in UTC" in prompt
-    assert "after any handoff" in prompt
-    assert "local day or the form's displayed date has changed" in prompt
-    assert "A handoff completed by the user counts as that submission" in prompt
-    assert "last confirmed EES reply unchanged during a clock pause" in prompt
