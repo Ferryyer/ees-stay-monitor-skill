@@ -2,6 +2,7 @@
 
 import json
 import re
+import struct
 import sys
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -59,7 +60,18 @@ def check_window(settings, *, now=None):
             r"UTC|[A-Za-z_+-]+(?:/[A-Za-z0-9_+-]+)+", key
         ):
             return "pause", "invalid_timezone"
-        zone = UTC if key == "UTC" else ZoneInfo(key)
+        try:
+            zone = UTC if key == "UTC" else ZoneInfo(key)
+        except (
+            ZoneInfoNotFoundError,
+            ValueError,
+            OSError,
+            EOFError,
+            struct.error,
+            OverflowError,
+        ):
+            # Missing and malformed local zone files both prevent a reliable comparison.
+            return "pause", "timezone_unavailable"
         stop, problem = deadline(settings.get("stop_local"), zone)
         if problem:
             return "pause", problem
@@ -79,8 +91,6 @@ def check_window(settings, *, now=None):
             if start.astimezone(zone).date() != current.astimezone(zone).date():
                 return "pause", "local_day_changed"
         return "within_window", "before_deadline"
-    except ZoneInfoNotFoundError:
-        return "pause", "timezone_unavailable"
     except (ValueError, OverflowError, OSError):
         return "pause", "invalid_input"
 
@@ -105,32 +115,48 @@ def read_window(stream):
         return "pause", "invalid_input"
 
 
+def demo():
+    """Show one complete synthetic example set, or a single pause result."""
+    now = timestamp("2026-10-25T01:00Z")
+    examples = []
+    for suffix, expected in (
+        ("+02:00", ("stop", "deadline_reached")),
+        ("+01:00", ("within_window", "before_deadline")),
+        ("", ("pause", "ambiguous_local_time")),
+    ):
+        data = {"timezone": "Europe/Paris", "stop_local": "2026-10-25T02:30" + suffix}
+        decision, reason = check_window(data, now=now)
+        if (decision, reason) != expected:
+            if reason != "timezone_unavailable":
+                reason = "demo_rule_mismatch"
+            print(
+                json.dumps({"demo": "unavailable", "window": "pause", "reason": reason})
+            )
+            print(
+                "Cannot verify the Paris clock examples. Check the system time zone data "
+                "or install tzdata in this Python environment, then rerun --demo.",
+                file=sys.stderr,
+            )
+            return 2
+        examples.append(
+            {"demo": suffix or "unspecified", "window": decision, "reason": reason}
+        )
+    for example in examples:
+        print(json.dumps(example))
+    return 0
+
+
 def main():
     if sys.argv[1:] == ["--demo"]:
-        now = timestamp("2026-10-25T01:00Z")
-        for suffix in ("+02:00", "+01:00", ""):
-            data = {
-                "timezone": "Europe/Paris",
-                "stop_local": "2026-10-25T02:30" + suffix,
-            }
-            decision, reason = check_window(data, now=now)
-            print(
-                json.dumps(
-                    {
-                        "demo": suffix or "unspecified",
-                        "window": decision,
-                        "reason": reason,
-                    }
-                )
-            )
-            if reason == "timezone_unavailable":
-                return 2
-        return 0
+        return demo()
     if sys.argv[1:] in (["-h"], ["--help"]):
         print(
             "Supply timezone, stop_local and optional started_at as one JSON object on stdin."
         )
         print("Only clock fields are accepted. Use --demo to try synthetic times.")
+        print(
+            "Named zones need system IANA data or the tzdata package. Keep the agreed zone."
+        )
         return 0
     decision, reason = (
         ("pause", "invalid_input") if sys.argv[1:] else read_window(sys.stdin.buffer)
