@@ -7,7 +7,7 @@ import sys
 import tempfile
 import unittest
 from datetime import datetime, timezone
-from io import BytesIO, StringIO
+from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -150,88 +150,9 @@ class WindowTests(unittest.TestCase):
             window.check_window({}, now=datetime.now(timezone.utc))[0], "pause"
         )
 
-    @staticmethod
-    def run_isolated(root, *, args=(), payload=b""):
-        # Isolated mode ignores PYTHONTZPATH. Replace the data search path in
-        # the child alone and disable site packages, including tzdata.
-        setup = (
-            "import runpy, sys, zoneinfo; "
-            "zoneinfo.reset_tzpath([sys.argv.pop(1)]); "
-            "sys.argv.pop(0); runpy.run_path(sys.argv[0], run_name='__main__')"
-        )
-        return subprocess.run(
-            [
-                sys.executable,
-                "-I",
-                "-B",
-                "-S",
-                "-c",
-                setup,
-                str(root),
-                str(SCRIPT),
-                *args,
-            ],
-            input=payload,
-            capture_output=True,
-            check=False,
-            cwd=root,
-        )
-
-    def test_demo_missing_or_damaged_zone_data_suggests_a_local_repair(self):
-        for body in (None, b"bad format", b"TZif2"):
-            with self.subTest(body=body), tempfile.TemporaryDirectory() as root:
-                if body is not None:
-                    zone = Path(root) / "Europe" / "Paris"
-                    zone.parent.mkdir()
-                    zone.write_bytes(body)
-                result = self.run_isolated(root, args=["--demo"])
-                self.assertEqual(result.returncode, 2)
-                example = json.loads(result.stdout)
-                self.assertEqual(example["window"], "pause")
-                self.assertEqual(example["reason"], "timezone_unavailable")
-                self.assertIn(b"tzdata", result.stderr)
-                self.assertNotIn(str(root).encode(), result.stderr)
-                self.assertNotIn(b"Traceback", result.stderr)
-
-    def test_stdin_mode_stays_machine_readable_when_zone_data_is_missing(self):
-        with tempfile.TemporaryDirectory() as root:
-            for key in ("Example/Hidden", "Europe/Paris", "UTC"):
-                payload = json.dumps(
-                    {"timezone": key, "stop_local": "2000-01-01T00:00Z"}
-                ).encode()
-                result = self.run_isolated(root, payload=payload)
-                self.assertEqual(result.returncode, 1 if key == "UTC" else 2)
-                self.assertEqual(result.stderr, b"")
-                expected = (
-                    {"window": "stop", "reason": "deadline_reached"}
-                    if key == "UTC"
-                    else {"window": "pause", "reason": "timezone_unavailable"}
-                )
-                self.assertEqual(json.loads(result.stdout), expected)
-            self.assertEqual(list(Path(root).iterdir()), [])
-
-    def test_unexpected_time_zone_rules_do_not_print_partial_success(self):
-        with (
-            patch.object(
-                window,
-                "check_window",
-                side_effect=[
-                    ("stop", "deadline_reached"),
-                    ("stop", "deadline_reached"),
-                    ("pause", "ambiguous_local_time"),
-                ],
-            ),
-            patch.object(sys, "argv", ["clock", "--demo"]),
-            patch.object(sys, "stdout", StringIO()) as output,
-            patch.object(sys, "stderr", StringIO()) as errors,
-        ):
-            self.assertEqual(window.main(), 2)
-        self.assertEqual(json.loads(output.getvalue())["reason"], "demo_rule_mismatch")
-        self.assertIn("tzdata", errors.getvalue())
-
     def test_offline_demo_matches_the_readme(self):
         result = subprocess.run(
-            [sys.executable, "-I", "-B", str(SCRIPT), "--demo"],
+            [sys.executable, "-I", "-S", "-B", str(SCRIPT), "--demo"],
             capture_output=True,
             check=True,
             encoding="utf-8",

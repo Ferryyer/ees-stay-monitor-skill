@@ -33,14 +33,6 @@ It checks only a local deadline. See [inputs, exit codes and midnight examples](
 未指定偏移量时暂停确认。只核对时钟，不查询 EES、不计算停留天数、不创建监控。
 实际查询结果仅供参考，签证与入境决定由主管部门作出。
 
-If the example stops at `timezone_unavailable`, check the Python environment that
-runs the command. Named zones need system IANA data or the `tzdata` package.
-For [missing or inconsistent zone data](references/clock-check.md#time-zone-setup),
-keep the clock check paused while you resolve the problem.
-
-若示例提示时区不可用，请在运行命令的 Python 环境中核对 IANA 数据或 `tzdata` 包。
-数据有误时保持暂停，不要猜测偏移量或更改已确认的时区。
-
 ## Supported actions
 
 - check a future trip on the official EU EES page;
